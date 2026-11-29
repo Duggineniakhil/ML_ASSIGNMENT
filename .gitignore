@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data and training outputs (too large for git)
+datasets/
+runs/
+*.cache
+
+# Exported models (regenerate with src/optimize/export.py)
+*.onnx
+*.engine
+*_openvino_model/
+*.torchscript
+
+# Pretrained checkpoints downloaded by Ultralytics
+/yolo*.pt

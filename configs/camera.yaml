@@ -1,0 +1,31 @@
+# Camera model used for geometric distance estimation.
+#
+# Focal length in pixels is resolved in this order:
+#   1. focal_px                          (best: from calibration, e.g. cv2.calibrateCamera)
+#   2. focal_mm / (pixel_size_um / 1000) (from the sensor datasheet)
+#   3. (image_width / 2) / tan(hfov / 2) (from the horizontal field of view)
+#
+# BDD100K does not publish per-image intrinsics. The defaults below assume a
+# dashcam with ~70 deg horizontal FOV at 1280x720 (f is about 914 px).
+# Replace them with your robot camera's values when you have them.
+
+image_width: 1280      # resolution the intrinsics refer to; f is rescaled for other sizes
+image_height: 720
+focal_px: null
+focal_mm: null
+pixel_size_um: null
+hfov_deg: 70.0
+
+# Ground-plane method
+camera_height_m: 1.35  # height of the lens above the road (assumed for a car-mounted dashcam)
+horizon_y: null        # pixel row of the horizon; null means image centre (camera level with the road)
+
+# Real-world object sizes. "height_m" uses the box height, "width_m" uses the box width.
+# on_ground: the object's bottom edge touches the road, so the ground-plane method works for it.
+objects:
+  cone:         {height_m: 0.70, on_ground: true}   # standard 28 in traffic cone
+  barrier:      {height_m: 1.00, on_ground: true}
+  stop_sign:    {width_m: 0.75, on_ground: false}   # 30 in octagon; width is robust to the pole
+  traffic_sign: {width_m: 0.60, on_ground: false}
+  person:       {height_m: 1.70, on_ground: true}
+  car:          {height_m: 1.50, on_ground: true}

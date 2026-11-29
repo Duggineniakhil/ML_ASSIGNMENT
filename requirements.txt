@@ -1,0 +1,10 @@
+ultralytics>=8.3.0
+torch>=2.0
+opencv-python>=4.8
+numpy
+pyyaml
+onnx
+onnxruntime
+# Optional, used for CPU INT8 export (Ultralytics installs nncf on demand)
+openvino
+pytest

@@ -1,0 +1,9 @@
+# Master class list. Every source dataset is remapped onto these names.
+# The order here is the class index used for training.
+names:
+  - cone
+  - barrier
+  - stop_sign
+  - traffic_sign
+  - person
+  - car
