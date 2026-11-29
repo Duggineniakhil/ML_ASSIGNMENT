@@ -1,6 +1,7 @@
 # Datasets merged into one YOLO dataset by src/data/merge_datasets.py.
 #
 # Kaggle mounts each attached dataset at /kaggle/input/<dataset-name>/.
+# Sources with a `roboflow:` block are downloaded by src/data/download_roboflow.py instead.
 # `root` must be the folder that contains data.yaml. If a dataset has an extra
 # sub-folder, run `!find /kaggle/input -name data.yaml` and use the folder it prints.
 
@@ -19,11 +20,13 @@ sources:
       person: person
       car: car
 
-  # Traffic cones, from Roboflow Universe "TrafficConeDetection" (CC BY 4.0),
-  # exported as YOLOv11 and uploaded to Kaggle as a dataset named "traffic-cones".
+  # Traffic cones, Roboflow Universe "TrafficConeDetection" (CC BY 4.0).
+  # Downloaded by src/data/download_roboflow.py (needs ROBOFLOW_API_KEY).
+  # version: null means the latest version.
   - name: cones
     type: yolo
-    root: /kaggle/input/traffic-cones
+    root: datasets/raw/traffic-cones
+    roboflow: {workspace: trafficconedetect, project: trafficconedetection, version: null}
     include_test: true
     class_map:
       traffic cone: cone
@@ -31,11 +34,11 @@ sources:
       traffic-cones: cone
       cone: cone
 
-  # Barriers, from Roboflow Universe "road block" (class "barrier", CC BY 4.0),
-  # exported as YOLOv11 and uploaded to Kaggle as a dataset named "road-barriers".
+  # Barriers, Roboflow Universe "road block" (class "barrier", CC BY 4.0).
   - name: barriers
     type: yolo
-    root: /kaggle/input/road-barriers
+    root: datasets/raw/road-barriers
+    roboflow: {workspace: wong-yong-jun, project: road-block, version: null}
     include_test: true
     class_map:
       barrier: barrier
