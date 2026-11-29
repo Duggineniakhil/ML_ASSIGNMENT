@@ -1,51 +1,68 @@
 # Datasets merged into one YOLO dataset by src/data/merge_datasets.py.
-# Paths are for Kaggle. Run `!ls /kaggle/input` and fix them to match the datasets you attached.
+#
+# Kaggle mounts each attached dataset at /kaggle/input/<dataset-name>/.
+# `root` must be the folder that contains data.yaml. If a dataset has an extra
+# sub-folder, run `!find /kaggle/input -name data.yaml` and use the folder it prints.
 
 output: datasets/nav
 classes: configs/classes.yaml
 
 sources:
-  # BDD100K: gives traffic_sign, person and car. It has no cone, barrier or stop-sign labels.
+  # BDD100K, already in YOLO format: kaggle.com/datasets/a7madmostafa/bdd100k-yolo
+  # Gives traffic_sign, person and car. It has no cone, barrier or stop-sign classes.
   - name: bdd
-    type: bdd
-    splits:
-      train:
-        images: /kaggle/input/bdd100k/bdd100k/images/100k/train
-        labels: /kaggle/input/bdd100k/bdd100k/labels/det_20/det_train.json
-        max_images: 6000     # subsample to keep training time reasonable
-      val:
-        images: /kaggle/input/bdd100k/bdd100k/images/100k/val
-        labels: /kaggle/input/bdd100k/bdd100k/labels/det_20/det_val.json
-        max_images: 1000
+    type: yolo
+    root: /kaggle/input/bdd100k-yolo
+    max_images: {train: 6000, val: 1000}   # 70k images is too many for a 2-day assignment
     class_map:
       traffic sign: traffic_sign
       person: person
-      pedestrian: person     # name used in the det_20 release
       car: car
 
-  # Any YOLO-format export (e.g. Roboflow Universe "traffic cone" / "road barrier" datasets).
-  # Class names on the left are the source dataset's names (case-insensitive).
+  # Traffic cones, from Roboflow Universe "TrafficConeDetection" (CC BY 4.0),
+  # exported as YOLOv11 and uploaded to Kaggle as a dataset named "traffic-cones".
   - name: cones
     type: yolo
     root: /kaggle/input/traffic-cones
+    include_test: true
     class_map:
-      cone: cone
       traffic cone: cone
       traffic-cone: cone
+      traffic-cones: cone
+      cone: cone
 
+  # Barriers, from Roboflow Universe "road block" (class "barrier", CC BY 4.0),
+  # exported as YOLOv11 and uploaded to Kaggle as a dataset named "road-barriers".
   - name: barriers
     type: yolo
     root: /kaggle/input/road-barriers
+    include_test: true
     class_map:
       barrier: barrier
+      barricade: barrier
       road barrier: barrier
-      jersey barrier: barrier
+      road-barrier: barrier
 
-  # Stop signs: either attach a YOLO-format stop-sign dataset here, or rely on
-  # src/data/pseudo_label.py, which labels stop signs in the BDD images with a COCO model.
+  # Stop signs come from src/data/pseudo_label.py (COCO model run on the BDD images).
+  # To add a labelled stop-sign dataset as well, uncomment this:
   # - name: stopsigns
   #   type: yolo
   #   root: /kaggle/input/stop-signs
   #   class_map:
   #     stop sign: stop_sign
   #     stop: stop_sign
+
+  # Alternative: original BDD100K JSON release (kaggle.com/datasets/solesensei/solesensei_bdd100k).
+  # Use this instead of the YOLO copy above if you prefer the official labels.
+  # - name: bdd
+  #   type: bdd
+  #   splits:
+  #     train:
+  #       images: /kaggle/input/solesensei_bdd100k/bdd100k/bdd100k/images/100k/train
+  #       labels: /kaggle/input/solesensei_bdd100k/bdd100k_labels_release/bdd100k/labels/bdd100k_labels_images_train.json
+  #       max_images: 6000
+  #     val:
+  #       images: /kaggle/input/solesensei_bdd100k/bdd100k/bdd100k/images/100k/val
+  #       labels: /kaggle/input/solesensei_bdd100k/bdd100k_labels_release/bdd100k/labels/bdd100k_labels_images_val.json
+  #       max_images: 1000
+  #   class_map: {traffic sign: traffic_sign, person: person, car: car}

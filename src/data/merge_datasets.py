@@ -8,6 +8,7 @@ links the images into <output>/images/{train,val} and writes <output>/data.yaml.
 from __future__ import annotations
 
 import argparse
+import random
 from collections import Counter
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from src.data.convert_bdd import convert_bdd
 from src.utils import IMG_EXTS, link_or_copy, load_class_names, load_yaml, save_yaml
 
 # Folder names used by different exporters -> our split names
+# "test" is skipped unless a source sets include_test: true, because some test splits have no labels
 SPLIT_ALIASES = {"train": "train", "valid": "val", "val": "val", "test": "val"}
 
 
@@ -28,9 +30,11 @@ def _source_names(root: Path) -> list[str]:
     raise FileNotFoundError(f"No data.yaml in {root}")
 
 
-def _split_dirs(root: Path):
+def _split_dirs(root: Path, include_test: bool = False):
     """Yield (our_split, images_dir, labels_dir) for both common YOLO layouts."""
     for folder, split in SPLIT_ALIASES.items():
+        if folder == "test" and not include_test:
+            continue
         # Roboflow layout: root/train/images + root/train/labels
         if (root / folder / "images").is_dir():
             yield split, root / folder / "images", root / folder / "labels"
@@ -50,11 +54,15 @@ def merge_yolo_source(src: dict, out: Path, class_names: list[str]) -> Counter:
     if unmapped:
         print(f"  [{src['name']}] dropping unmapped classes: {unmapped}")
 
+    # max_images: an int for every split, or {train: n, val: n}
+    limit = src.get("max_images")
     counts: Counter = Counter()
-    for split, img_dir, lbl_dir in _split_dirs(root):
-        for img in sorted(img_dir.iterdir()):
-            if img.suffix.lower() not in IMG_EXTS:
-                continue
+    for split, img_dir, lbl_dir in _split_dirs(root, src.get("include_test", False)):
+        imgs = sorted(p for p in img_dir.iterdir() if p.suffix.lower() in IMG_EXTS)
+        n = limit.get(split) if isinstance(limit, dict) else limit
+        if n and len(imgs) > n:
+            imgs = random.Random(0).sample(imgs, n)
+        for img in imgs:
             lines = []
             lbl = lbl_dir / f"{img.stem}.txt"
             if lbl.exists():

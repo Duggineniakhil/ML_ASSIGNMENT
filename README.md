@@ -44,10 +44,10 @@ Training needs an NVIDIA GPU, so it runs on Kaggle (`notebooks/kaggle_train.ipyn
 
 | Class | Source |
 |---|---|
-| traffic_sign, person, car | BDD100K (subsampled: 6k train / 1k val) |
+| traffic_sign, person, car | [BDD100K, YOLO-format Kaggle copy](https://www.kaggle.com/datasets/a7madmostafa/bdd100k-yolo) (subsampled: 6k train / 1k val) |
 | stop_sign | Pseudo-labelled in BDD images with a COCO-pretrained YOLO (COCO class 11) |
-| cone | YOLO-format traffic cone dataset (Roboflow Universe) |
-| barrier | YOLO-format road barrier dataset (Roboflow Universe) |
+| cone | [TrafficConeDetection](https://universe.roboflow.com/trafficconedetect/trafficconedetection), Roboflow Universe, CC BY 4.0 |
+| barrier | [road block](https://universe.roboflow.com/wong-yong-jun/road-block), Roboflow Universe, CC BY 4.0 |
 
 `merge_datasets.py` remaps every source's class names onto `configs/classes.yaml`, links the images into one folder and writes `data.yaml`.
 
