@@ -14,6 +14,7 @@ sources:
   - name: bdd
     type: yolo
     root: /kaggle/input/bdd100k-yolo
+    auto_find: true    # if root is wrong, search /kaggle/input for a data.yaml with these classes
     max_images: {train: 6000, val: 1000}   # 70k images is too many for a 2-day assignment
     class_map:
       traffic sign: traffic_sign
@@ -40,8 +41,10 @@ sources:
     root: datasets/raw/road-barriers
     roboflow: {workspace: wong-yong-jun, project: road-block, version: null}
     include_test: true
+    resplit_val: 0.2   # this export puts every image in "valid", so re-split 80/20
     class_map:
       barrier: barrier
+      road block: barrier
       barricade: barrier
       road barrier: barrier
       road-barrier: barrier
